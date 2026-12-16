@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://rent.primedriveexperience.com/sitemap.xml
+Sitemap: https://maverick-rent.com/sitemap.xml
