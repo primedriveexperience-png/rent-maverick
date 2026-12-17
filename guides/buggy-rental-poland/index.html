@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="x-unused" href="#" imagesrcset="../../img/rig-m.webp 1100w, ../../img/rig.webp 1400w" imagesizes="(min-width:1180px) 680px, (min-width:620px) 620px, 100vw" fetchpriority="high">
 <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&amp;family=Sofia+Sans+Extra+Condensed:wght@800;900&amp;display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<script>document.documentElement.className='js'</script>
+<script>document.documentElement.className='js'</script><script>(function(){try{var L=[],s=localStorage.getItem('pde-lang');if(s){if(s!=='en'&&L.indexOf(s)>-1)location.replace('/'+s+'/'+location.search+location.hash);return}if(/bot|crawl|spider|lighthouse/i.test(navigator.userAgent))return;var n=(navigator.languages||[navigator.language||'']);for(var i=0;i<n.length;i++){var c=(n[i]||'').slice(0,2).toLowerCase();if(c==='en')return;if(L.indexOf(c)>-1){location.replace('/'+c+'/'+location.search+location.hash);return}}}catch(e){}})()</script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',wait_for_update:500});try{if(localStorage.getItem('pde-consent')==='yes')gtag('consent','update',{ad_storage:'granted',ad_user_data:'granted',ad_personalization:'granted',analytics_storage:'granted'})}catch(e){}gtag('js',new Date());</script>
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WJC9Q5SK"></script>
 <style>
@@ -78,6 +78,8 @@ section{position:relative;padding:clamp(64px,9vw,140px) 0;scroll-margin-top:0}
 .nav a.l{text-decoration:none;font-size:15px;opacity:.88}
 .nav a.l:hover{opacity:1;color:var(--lime)}
 .nav .btn{min-height:44px;padding:0 20px;font-size:15px}
+.nav .lang{appearance:none;-webkit-appearance:none;background:transparent;color:var(--ink);border:1px solid var(--edge);border-radius:2px;font:600 14px/1 "Golos Text",system-ui,sans-serif;padding:0 10px;height:44px;cursor:pointer}
+.nav .lang option{color:#0a0b09}
 @media (max-width:900px){.nav a.l{display:none}}
 @media (max-width:560px){.nav .logo span{display:none}}
 
@@ -373,6 +375,13 @@ footer a:hover{color:var(--lime)}
 .consent[hidden]{display:none}
 .consent p{margin-right:auto}
 .consent .btn{min-height:44px;padding:0 18px}
+
+/* other languages: long words break with hyphens instead of pushing the page sideways */
+h1,h2,h3,h4,dt,dd,p,li,summary{overflow-wrap:break-word}
+h1,h2,h3,h4,dt{hyphens:auto}
+.ev>*,.evh,.kinds,.we{min-width:0}
+.grid>*,.specs>*,.kit>*,.kit div>*,.terms dl>*,.facts>*,.model>*{min-width:0}
+html,body{overflow-x:clip}
 
 .art{max-width:760px;margin:0 auto;padding:140px var(--pad) 80px}
 .art .crumb{font-size:14px;color:var(--mute)}
