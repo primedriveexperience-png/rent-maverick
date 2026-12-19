@@ -37,7 +37,7 @@
 <link rel="preload" as="image" href="img/rig.webp" imagesrcset="img/rig-m.webp 1100w, img/rig.webp 1400w" imagesizes="(min-width:1180px) 680px, (min-width:620px) 620px, 100vw" fetchpriority="high">
 <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&amp;family=Sofia+Sans+Extra+Condensed:wght@800;900&amp;display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <script>document.documentElement.className='js'</script><script>(function(){try{var L=["pl", "de", "ro", "es", "fr", "it", "nl", "ru", "uk", "cs"],s=localStorage.getItem('pde-lang');if(s){if(s!=='en'&&L.indexOf(s)>-1)location.replace('/'+s+'/'+location.pathname.slice(1)+location.search+location.hash);return}if(/bot|crawl|spider|lighthouse/i.test(navigator.userAgent))return;var n=(navigator.languages||[navigator.language||'']);for(var i=0;i<n.length;i++){var c=(n[i]||'').slice(0,2).toLowerCase();if(c==='en')return;if(L.indexOf(c)>-1){location.replace('/'+c+'/'+location.pathname.slice(1)+location.search+location.hash);return}}}catch(e){}})()</script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',wait_for_update:500});try{if(localStorage.getItem('pde-consent')==='yes')gtag('consent','update',{ad_storage:'granted',ad_user_data:'granted',ad_personalization:'granted',analytics_storage:'granted'})}catch(e){}gtag('js',new Date());</script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',wait_for_update:500});try{if(localStorage.getItem('pde-consent')==='yes')gtag('consent','update',{ad_storage:'granted',ad_user_data:'granted',ad_personalization:'granted',analytics_storage:'granted'})}catch(e){}gtag('js',new Date());window.pdeClarity=function(){if(window.pdeCl||!'zvogk67ccc')return;window.pdeCl=1;(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src='https://www.clarity.ms/tag/'+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(window,document,'clarity','script','zvogk67ccc');clarity('consent')};try{if(localStorage.getItem('pde-consent')==='yes')pdeClarity()}catch(e){}</script>
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WJC9Q5SK"></script>
 <style>
 /* Prime Drive rental: near-black page, off-white type, lime only for the action and the price.
@@ -781,6 +781,7 @@ if(cb){
     var yes=b.getAttribute('data-consent')==='yes';
     try{localStorage.setItem('pde-consent',yes?'yes':'no')}catch(e){}
     if(yes&&window.gtag)gtag('consent','update',{ad_storage:'granted',ad_user_data:'granted',ad_personalization:'granted',analytics_storage:'granted'});
+    if(yes&&window.pdeClarity)pdeClarity();
     cb.hidden=true;
   })});
 }
