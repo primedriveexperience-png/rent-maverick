@@ -261,7 +261,7 @@ async function rest(){const im=b=>createImageBitmap(b,{premultiplyAlpha:'none'})
  const v=get(vf).catch(()=>null);
  const[m]=await Promise.all(['mud.webp'].map(f=>get(f).then(im)));mk('M',5,m,true);
  const b=await v;if(b){video=document.createElement('video');video.muted=true;video.playsInline=true;video.preload='auto';video.src=vurl=URL.createObjectURL(new Blob([b],{type:'video/mp4'}));video.load();await new Promise(r=>{video.oncanplay=r;setTimeout(r,2500)})}}
-let over=0;function fin(why){if(over)return;over=1;S.held=false;if(A)A.out.gain.setTargetAtTime(0,A.x.currentTime,.12);try{navigator.vibrate&&navigator.vibrate(0)}catch(e){}say('done',why)}
+let over=0;function fin(why){if(over)return;over=1;S.held=false;if(A)A.out.gain.setTargetAtTime(0,A.x.currentTime,.12);try{S.go&&navigator.vibrate&&navigator.vibrate(0)}catch(e){}say('done',why)}
 function set(m){if(m==='final')return fin(S.mode==='launch'?'played':S.go?'skip':performance.now()-S.t0>=2990?'idle':'skip');if(m==='launch')say('launch');if(m==='idle')kit('A');if(m==='final')kit('B');S.mode=m;S.t=0;S.fired={};
  if(m==='launch'){$('intro').style.opacity=0;$('intro').style.pointerEvents='none';S.held=false;if(video){video.currentTime=0;}burst('highpass',2600,900,.5,.35);boom(1.1,150);buzz([420,60,180])}
  if(m==='final'){$('intro').style.display='none';$('words').textContent='';S.rev=0;S.run=1;if(video)video.pause();boom(1,140);burst('lowpass',2400,90,1.2,.5)}
