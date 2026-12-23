@@ -332,8 +332,13 @@ function dial(v){const n=Math.round(v*N);if(n===lit)return;lit=n;ticks.forEach((
 
 /* мотор: синтез, без файлов */
 let A=null,mute=false;
+/* айфон с выключенным звонком глушит звук страниц: просим режим «воспроизведение», как у видео */
+const AS=navigator.audioSession;let sil=null;
+function loud(on){try{if(AS){AS.type=on?'playback':'auto';return}if(!ios)return;if(!sil){const n=8000,d=new DataView(new ArrayBuffer(44+n));[[0,'RIFF'],[8,'WAVE'],[12,'fmt '],[36,'data']].forEach(([o,s])=>[...s].forEach((c,i)=>d.setUint8(o+i,c.charCodeAt(0))));d.setUint32(4,36+n,true);d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,8000,true);d.setUint32(28,8000,true);d.setUint16(32,1,true);d.setUint16(34,8,true);d.setUint32(40,n,true);for(let i=0;i<n;i++)d.setUint8(44+i,128);sil=new Audio(URL.createObjectURL(new Blob([d.buffer],{type:'audio/wav'})));sil.loop=true;sil.setAttribute('playsinline','')}if(on){const p=sil.play();p&&p.catch(()=>{})}else sil.pause()}catch(e){}}
+/* айфон разрешает звук только на отпускании пальца, поэтому будим его и там */
+const wakeA=()=>{if(!A||mute||document.hidden)return;loud(true);if(A.x.state!=='running')A.x.resume()};['touchend','pointerup','click'].forEach(k=>addEventListener(k,wakeA,{passive:true}));
 function audio(){
- if(A){A.x.resume&&A.x.resume();return}
+ if(!mute)loud(true);if(A){A.x.resume&&A.x.resume();return}
  try{
   const x=new (window.AudioContext||webkitAudioContext)(),out=x.createGain(),cmp=x.createDynamicsCompressor();out.gain.value=mute?0:.9;cmp.threshold.value=-16;cmp.ratio.value=5;cmp.connect(out);out.connect(x.destination);
   const g=x.createGain();g.gain.value=0;const lp=x.createBiquadFilter();lp.type='lowpass';lp.frequency.value=400;lp.Q.value=1.2;
@@ -414,7 +419,7 @@ function step(dt,now){
  if(o==='idle'){
   if(S.go){S.holdT+=dt;once('a',0,()=>{});
    if(S.holdT<.38){u.sh=.5;u.head=.12+.1*Math.sin(T*70)}
-   else{if(!S.run){S.run=1;$('go').classList.add('on');boom(.8,110);burst('lowpass',1500,120,.5,.6);$('hint').textContent='Держи газ'}S.rev=cl(S.rev+dt*(.46+.62*S.rev))}
+   else{if(!S.run){S.run=1;$('go').classList.add('on');boom(.8,110);burst('lowpass',1500,120,.5,.6);$('hint').textContent='Поехали'}S.rev=cl(S.rev+dt*(.46+.62*S.rev))}
   }else if(S.run){S.rev=Math.max(0,S.rev-dt*1.3)}
   const r=S.rev,run=S.run?1:0;S.heat+=(run-S.heat)*cl(dt*4);const h=S.heat;
   u.back=mix(.16+.03*Math.sin(T*.7),.42+r*.55,h);u.torch=mix(1,.35,h);
@@ -458,23 +463,24 @@ function draw(now){
  gl.uniform2f(U.R,W,H);gl.uniform1f(U.D,D);gl.uniform1f(U.T,now%900);gl.uniform3f(U.B,...S.B);gl.uniform2f(U.shake,(Math.random()-.5)*s*3,(Math.random()-.5)*s*4);gl.uniform2f(U.M,...S.m);gl.uniform2f(U.par,...S.par);
  gl.drawArrays(gl.TRIANGLES,0,3)}
 let last=0,slow=0,cnt=0;
-S.vis=1;const park=()=>{const y=-box.getBoundingClientRect().top,on=y<H*.10;if(on===!!S.vis||S.mode==='load'||S.mode==='launch')return;S.vis=on?1:0;if(!on){if(S.mode==='idle')set('final');S.held=false;if(S.t<3){for(let i=0;i<60;i++)step(1/20,(last/1000||1)+i/20);draw(last/1000+3)}engine(0,0)}else last=performance.now()};addEventListener('scroll',park,{passive:true});
-function loop(ms){if(window.__hand||S.lite)return;requestAnimationFrame(loop);const raw=ms-last,dt=Math.min(.1,raw/1000);last=ms;if(S.mode==='load'||!S.vis)return;
+S.vis=1;S.scr=0;addEventListener('scroll',()=>{S.scr=performance.now()+160},{passive:true});const park=()=>{const y=-box.getBoundingClientRect().top,on=y<H*.10;if(on===!!S.vis||S.mode==='load'||S.mode==='launch')return;S.vis=on?1:0;if(!on){if(S.mode==='idle')set('final');S.held=false;if(S.t<3){for(let i=0;i<60;i++)step(1/20,(last/1000||1)+i/20);draw(last/1000+3)}engine(0,0)}else last=performance.now()};addEventListener('scroll',park,{passive:true});
+function loop(ms){if(window.__hand||S.lite)return;requestAnimationFrame(loop);const raw=ms-last,dt=Math.min(.1,raw/1000);last=ms;if(S.mode==='load'||!S.vis||(S.mode==='final'&&S.t>2.2&&ms<S.scr))return;
  if(raw<1500){slow+=raw;if(++cnt===40){const a=slow/40;if(S.mode!=='launch'&&!window.__nolite){if(a>42&&S.q>.42){S.q*=a>80?.7:.88;layout()}else if(a>170&&S.mode==='idle'&&!S.go)return lite()}cnt=slow=0}}
  step(dt,ms/1000);draw(ms/1000);if(S.mode==='idle'&&S.fr<4&&++S.fr===4)S.t0=performance.now()}
 let askT=0;function ask(){const a=$('arr'),b=$('go');a.classList.remove('go');b.classList.remove('ask');void a.getBoundingClientRect();a.classList.add('go');b.classList.add('ask')}
 function noask(){$('arr').classList.remove('go');$('go').classList.remove('ask')}
 function press(auto){noask();if(S.lite)return S.lite.go();if(video&&!S.unl){S.unl=1;const v=video,p=v.play();p&&p.then(()=>{if(S.mode!=='launch'){v.pause();v.currentTime=0}}).catch(()=>{})}if(S.mode==='idle'){if(!auto)audio();if(S.go)return;S.go=S.played=1;S.held=true;S.holdT=S.run?1:0;S.rel=0;S.t=0;if(!S.run){crank();buzz([35,85,35,85,35,85,60])}}else if(S.mode==='final'){audio();S.held=true}}
-function release(){if(A&&A.x.state==='suspended')A.x.resume();if(S.mode==='idle'){S.held=false;return}if(!S.held)return;hap=0;if(navigator.vibrate&&S.mode!=='launch')navigator.vibrate(0);S.held=false;S.rel=1;S.t=0;if(S.mode==='idle'&&!S.run)$('hint').textContent='Почти. Зажми и не отпускай';if(S.mode==='final'&&S.rev>.5)burst('highpass',3000,1200,.45,.22)}
+function release(){if(A&&A.x.state==='suspended')A.x.resume();if(S.mode==='idle'){S.held=false;return}if(!S.held)return;hap=0;if(navigator.vibrate&&S.mode!=='launch')navigator.vibrate(0);S.held=false;S.rel=1;if(S.mode==='idle'&&!S.run)$('hint').textContent='Почти. Зажми и не отпускай';if(S.mode==='final'&&S.rev>.5)burst('highpass',3000,1200,.45,.22)}
 $('go').addEventListener('pointerdown',e=>{e.preventDefault();$('go').focus({preventScroll:true});press()});
 addEventListener('pointerup',release);addEventListener('pointercancel',release);addEventListener('blur',release);
 $('go').addEventListener('contextmenu',e=>e.preventDefault());cv.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('keydown',e=>{if(e.repeat)return;if((e.code==='Space'||e.code==='Enter')&&document.activeElement===$('go')){e.preventDefault();press()}});addEventListener('keyup',e=>{if(e.code==='Space'||e.code==='Enter')release()});
 const mv=e=>{S.M=[e.clientX,e.clientY-box.getBoundingClientRect().top]};addEventListener('pointermove',mv);addEventListener('pointerdown',mv);
-cv.addEventListener('pointerdown',()=>{if(S.mode==='final')press()});
+/* палец на картинке: газ только если держать на месте, листание страницы ничего не запускает */
+{let t=0,x=0,y=0;const no=()=>clearTimeout(t);cv.addEventListener('pointerdown',e=>{if(S.mode!=='final'||S.lite)return;if(e.pointerType==='mouse')return press();x=e.clientX;y=e.clientY;no();t=setTimeout(press,220)});cv.addEventListener('pointermove',e=>{if(Math.hypot(e.clientX-x,e.clientY-y)>6)no()});['pointerup','pointercancel'].forEach(k=>addEventListener(k,no));addEventListener('scroll',no,{passive:true})}
 $('skip').onclick=()=>{if(S.lite)return S.lite.skip();audio();S.held=false;if(S.mode==='final')set('idle');else if(S.mode!=='load')set('final')};
-$('snd').onclick=()=>{mute=!mute;if(!mute)audio();if(A)A.out.gain.setTargetAtTime(mute?0:.9,A.x.currentTime,.03);$('snd').textContent=mute?'Без звука':'Звук есть';$('snd').setAttribute('aria-pressed',!mute)};
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)S.t0=performance.now();if(A)document.hidden?A.x.suspend():A.x.resume()});
+$('snd').onclick=()=>{mute=!mute;if(!mute)audio();if(A)A.out.gain.setTargetAtTime(mute?0:.9,A.x.currentTime,.03);if(mute)loud(false);$('snd').textContent=mute?'Без звука':'Звук есть';$('snd').setAttribute('aria-pressed',!mute)};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)S.t0=performance.now();if(A){if(document.hidden){A.x.suspend();loud(false)}else{A.x.resume();if(!mute)loud(true)}}});
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(box.clientWidth!==W||box.clientHeight!==H)layout()},120)});
 requestAnimationFrame(loop);
 /* запасной показ: если 3D на устройстве не запускается или связь медленная, едет обычное видео */
